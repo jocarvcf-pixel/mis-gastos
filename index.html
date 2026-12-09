@@ -94,6 +94,10 @@ button.cell:active,.cell.tap:active{background:#e5e5ea}
 .trio div+div{border-left:.5px solid var(--sep);padding-left:12px}
 .trio span{display:block;font-size:12px;color:var(--tx2)}
 .trio b{font-size:17px;font-weight:600;white-space:nowrap}
+.pbar{height:8px;border-radius:4px;background:var(--fill);overflow:hidden;margin:0 0 14px}.pbar i{display:block;height:100%;border-radius:4px;background:var(--green);transition:width .4s}
+.pbar i.w{background:var(--orange)} .pbar i.x{background:var(--red)}
+.cell.total .tx b{font-weight:600}.cell.total .val{color:var(--tx);font-weight:700;font-size:19px}
+.setup{display:block;width:100%;margin-top:4px;padding:12px;border-radius:12px;background:var(--blue);color:#fff;font-weight:600;text-align:center}
 .stack{display:flex;height:10px;border-radius:5px;overflow:hidden;background:var(--fill);margin:14px 16px 6px}
 .stack i{height:100%}
 .dot{width:10px;height:10px;border-radius:50%;flex:none}
@@ -245,19 +249,22 @@ input[type=date].fin{color:var(--tx2);-webkit-appearance:none;display:flex;justi
     <!-- ========== INICIO ========== -->
     <section class="view on" id="v-inicio">
       <div class="hero">
-        <div class="k">Disponible este mes</div>
+        <div class="k" id="hK">Te quedan para gastar</div>
         <div class="big num" id="hLibre">0,00 €</div>
         <div class="hint" id="hHint"></div>
-        <div class="trio">
-          <div><span>Ingresos</span><b class="num pos" id="hIng">0 €</b></div>
+        <div class="pbar" id="hPbarW"><i id="hPbar"></i></div>
+        <div class="trio" id="hTrio">
+          <div><span>Para gastar</span><b class="num" id="hPara">0 €</b></div>
           <div><span>Gastado</span><b class="num" id="hGas">0 €</b></div>
           <div><span>Ahorrado</span><b class="num" style="color:var(--indigo)" id="hAho">0 €</b></div>
         </div>
+        <button class="setup hidden" id="hSetup">Dime cuánto cobras al mes</button>
       </div>
       <div id="hAlerts"></div>
 
-      <div class="sh"><span>Reparto del mes</span><span id="hRepPct" style="text-transform:none"></span></div>
-      <div class="sec"><div class="group" id="hRepWrap"><div class="stack" id="hStack"></div><div id="hRep"></div></div></div>
+      <div class="sh"><span>Tu plan del mes</span><span id="hRepPct" style="text-transform:none"></span></div>
+      <div class="sec"><div class="group" id="hPlan"></div>
+        <div class="sf">Lo que puedes gastar = lo que cobras − fijos y suscripciones − lo que quieres ahorrar. Lo que te queda se reparte entre los días que faltan.</div></div>
 
       <div class="sh"><span>Pendiente de pagar</span><button data-go="fijos">Ver fijos</button></div>
       <div class="sec"><div class="group" id="hPend"></div></div>
@@ -344,6 +351,10 @@ input[type=date].fin{color:var(--tx2);-webkit-appearance:none;display:flex;justi
 
     <!-- ========== AJUSTES ========== -->
     <section class="view" id="v-aj">
+      <div class="sh"><span>Mi plan</span></div>
+      <div class="sec"><div class="group">
+        <button class="cell ic-row" id="aPlan"><span class="ico" style="background:#e3f5e8">💶</span><span class="tx"><b>Lo que cobro al mes</b></span><span class="val" id="aPlanV">Sin poner</span><svg class="chev" viewBox="0 0 8 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m1.5 1.5 5 5-5 5"/></svg></button>
+      </div></div>
       <div class="sh"><span>Bancos</span></div>
       <div class="sec"><div class="group" id="aBancos"></div>
         <div class="sf" id="aBancosF">Conecta CaixaBank, Revolut u otro banco y tus movimientos entrarán solos, ya clasificados.</div></div>
@@ -462,6 +473,19 @@ input[type=date].fin{color:var(--tx2);-webkit-appearance:none;display:flex;justi
   </div>
 </div>
 
+<!-- ================= SHEET: PLAN ================= -->
+<div class="sheet" id="shPlan" role="dialog" aria-modal="true">
+  <div class="sh-nav"><button data-close>Cancelar</button><div class="t">Lo que cobro</div><button class="ok" id="plSave">Guardar</button></div>
+  <div class="sh-body">
+    <div class="sf" style="margin:0 32px 6px;font-size:15px;color:var(--tx)">¿Cuánto te entra al mes (nómina neta, lo que llega al banco)?</div>
+    <div class="amount"><input id="plImp" inputmode="decimal" placeholder="0" autocomplete="off"><span class="eur">€</span></div>
+    <div class="sec"><div class="group">
+      <label class="cell"><span class="lbl">Día que cobras</span><input class="fin" id="plDia" type="number" min="1" max="31" inputmode="numeric" placeholder="Opcional"></label>
+    </div><div class="sf">Si un mes cobras más (pagas extra, horas…), la app usa lo que de verdad te haya entrado. La nómina de cada mes la sigues apuntando como ingreso (o entra sola desde el banco).</div></div>
+    <div class="err" id="plErr"></div>
+  </div>
+</div>
+
 <!-- ================= SHEET: CONFIGURAR ENABLE BANKING ================= -->
 <div class="sheet" id="shEB" role="dialog" aria-modal="true">
   <div class="sh-nav"><button data-close>Cancelar</button><div class="t">Conectar bancos</div><button class="ok" id="ebSave">Guardar</button></div>
@@ -541,7 +565,7 @@ const vib = () => { try { navigator.vibrate && navigator.vibrate(8); } catch(e){
 
 /* ===================== STATE ===================== */
 const S = {
-  user:null, cats:[], fijos:[], metas:[], movs:[], aports:[], hist:[], bancos:[], ebConf:null,
+  user:null, ajustes:null, cats:[], fijos:[], metas:[], movs:[], aports:[], hist:[], bancos:[], ebConf:null,
   y:new Date().getFullYear(), m:new Date().getMonth(), view:'inicio', prevView:'inicio', fTipo:'todos', fTxt:'',
   edit:null, mvTipo:'gasto', mvSel:null, mvDir:1, mvOrigCat:null,
   catEdit:null, ctTipo:'gasto', ctColor:COLORS[0], fjEdit:null, fjTipo:'fijo', mtEdit:null, mtTipo:'ahorro', mtColor:COLORS[0],
@@ -606,12 +630,13 @@ async function loadCats(){
   else S.cats = data;
 }
 async function loadBase(){
-  const [f, m, b] = await Promise.all([
+  const [f, m, b, aj] = await Promise.all([
     q(sb.from('gastos_fijos').select('*').order('dia').order('nombre')),
     q(sb.from('gastos_metas').select('*').order('created_at')),
-    q(sb.from('gastos_bancos').select('*').order('created_at'))
+    q(sb.from('gastos_bancos').select('*').order('created_at')),
+    q(sb.from('gastos_ajustes').select('*').maybeSingle())
   ]);
-  S.fijos=f; S.metas=m; S.bancos=b;
+  S.fijos=f; S.metas=m; S.bancos=b; S.ajustes=aj;
 }
 async function loadMonthData(){
   const [a,b] = monthRange(S.y, S.m), h0 = ymd(new Date(S.y, S.m-5, 1));
@@ -705,6 +730,19 @@ function mesCalc(){
   const pend = S.fijos.filter(f => fijoToca(f,S.y,S.m) && !pagoDe(f) && !(f.saltar||[]).includes(periodo(S.y,S.m)));
   return { ing, fijos, gen, aho, inv, gastado:fijos+gen, libre:ing-fijos-gen-aho-inv, pend, pendTot:sum(pend,f=>f.importe) };
 }
+function planCalc(){
+  const t = mesCalc(), per = periodo(S.y,S.m);
+  const ingPlan = S.ajustes?.ingreso_mensual!=null ? Number(S.ajustes.ingreso_mensual) : null;
+  const ingreso = ingPlan!=null ? Math.max(ingPlan, t.ing) : t.ing;
+  const toca = S.fijos.filter(f => fijoToca(f,S.y,S.m) && !(f.saltar||[]).includes(per));
+  const fijosMes = sum(toca, f => { const p = pagoDe(f); return p ? p.importe : f.importe; }) + sum(S.movs.filter(m=>m.tipo==='gasto' && m.fijo_id && !toca.some(f=>f.id===m.fijo_id)), m=>m.importe);
+  const ahorroPlan = sum(S.metas, m=>m.aportacion_mensual), ahorroReal = t.aho + t.inv;
+  const ahorro = Math.max(ahorroPlan, ahorroReal);
+  const paraGastar = ingreso - fijosMes - ahorro, quedan = paraGastar - t.gen;
+  const n = new Date(), last = new Date(S.y, S.m+1, 0).getDate();
+  const dias = isCurMonth() ? last - n.getDate() + 1 : (monthIdx(S.y,S.m) > monthIdx(n.getFullYear(),n.getMonth()) ? last : 0);
+  return { t, ingPlan, ingreso, fijosMes, ahorroPlan, ahorroReal, ahorro, paraGastar, quedan, dias, porDia: dias>0 ? quedan/dias : 0, configured: ingPlan!=null || t.ing>0 };
+}
 function metaCalc(mt){
   const ap = S.aports.filter(x=>x.meta_id===mt.id); const aportado = sum(ap, x=>x.importe);
   const valor = mt.tipo==='inversion' && mt.valor_actual!=null ? Number(mt.valor_actual) : aportado;
@@ -747,16 +785,31 @@ function render(){
   if (S.view==='res') renderRes();
 }
 function renderInicio(){
-  const t = mesCalc();
-  $('#hLibre').textContent = money(t.libre); $('#hLibre').style.color = t.libre<0 ? 'var(--red-t)' : '';
-  $('#hHint').textContent = t.pendTot>0 ? `Tras pagar ${money(t.pendTot)} en fijos: ${money(t.libre-t.pendTot)}` : (t.ing ? 'Todos los fijos del mes están pagados' : 'Apunta tu nómina para ver lo que te queda');
-  $('#hIng').textContent = eur0.format(t.ing); $('#hGas').textContent = eur0.format(t.gastado); $('#hAho').textContent = eur0.format(t.aho+t.inv);
-
-  const parts = [['Fijos y suscripciones', t.fijos, '#5856d6'], ['Gastos del día a día', t.gen, '#ff9500'], ['Ahorro', Math.max(t.aho,0), '#34c759'], ['Inversión', Math.max(t.inv,0), '#30b0c7'], ['Libre', Math.max(t.libre,0), '#d1d1d6']];
-  const base = Math.max(t.ing, sum(parts.slice(0,4), p=>p[1])) || 1;
-  $('#hStack').innerHTML = parts.map(([,v,c]) => v>0 ? `<i style="width:${v/base*100}%;background:${c}"></i>` : '').join('');
-  $('#hRep').innerHTML = parts.map(([n,v,c]) => `<div class="cell"><span class="dot" style="background:${c}"></span><span class="tx"><b>${n}</b></span><span class="val">${t.ing>0?`<span style="margin-right:8px">${Math.round(v/t.ing*100)}%</span>`:''}<b class="num" style="color:var(--tx);font-weight:500">${money(v)}</b></span></div>`).join('');
-  $('#hRepPct').textContent = t.ing>0 ? `ahorras el ${Math.round((t.aho+t.inv)/t.ing*100)}%` : '';
+  const t = mesCalc(), P = planCalc();
+  const conf = P.configured;
+  $('#hSetup').classList.toggle('hidden', conf); $('#hTrio').classList.toggle('hidden', !conf); $('#hPbarW').classList.toggle('hidden', !conf);
+  if (!conf) {
+    $('#hK').textContent = 'Cuánto puedes gastar'; $('#hLibre').textContent = '—'; $('#hLibre').style.color='var(--tx3)';
+    $('#hHint').textContent = 'Pon lo que cobras al mes y te digo cuánto puedes gastar cada día.';
+  } else {
+    const over = P.quedan < 0;
+    $('#hK').textContent = over ? 'Te has pasado este mes' : (P.dias>0 ? 'Te quedan para gastar' : 'Te sobró este mes');
+    $('#hLibre').textContent = money(Math.abs(P.quedan)); $('#hLibre').style.color = over ? 'var(--red-t)' : '';
+    $('#hHint').innerHTML = over ? `Has gastado ${money(t.gen)} de ${money(Math.max(P.paraGastar,0))} que tenías para el mes`
+      : P.dias>0 ? `<b style="color:var(--tx)">${money(P.porDia)} al día</b> durante ${P.dias} día${P.dias>1?'s':''}` : `Gastaste ${money(t.gen)} de ${money(P.paraGastar)}`;
+    const pct = P.paraGastar>0 ? t.gen/P.paraGastar*100 : (t.gen>0?101:0);
+    $('#hPbar').style.width = Math.min(pct,100)+'%'; $('#hPbar').className = pct>100?'x':pct>=85?'w':'';
+    $('#hPara').textContent = eur0.format(P.paraGastar); $('#hGas').textContent = eur0.format(t.gen); $('#hAho').textContent = eur0.format(P.ahorroReal);
+  }
+  const ingLbl = P.ingPlan!=null ? (t.ing > P.ingPlan ? 'Cobrado este mes' : 'Lo que cobras') : (t.ing>0 ? 'Cobrado este mes' : 'Lo que cobras');
+  const pendTxt = t.pendTot>0 ? `<small>${money(t.pendTot)} aún por pagar</small>` : '<small>todo pagado</small>';
+  const ahTxt = P.ahorroPlan ? `<small>${money(P.ahorroReal)} de ${money(P.ahorroPlan)} apartados</small>` : `<small>pon una aportación al mes en tus huchas</small>`;
+  $('#hPlan').innerHTML = `
+    <button class="cell ic-row" id="hPlanIng"><span class="ico" style="background:#e3f5e8">💶</span><span class="tx"><b>${ingLbl}</b>${P.ingPlan==null && !t.ing ? '<small>toca para ponerlo</small>':''}</span><span class="val strong pos">${money(P.ingreso)}</span>${CHEV}</button>
+    <button class="cell ic-row" data-go="fijos"><span class="ico" style="background:#ecebfb">🔁</span><span class="tx"><b>Fijos y suscripciones</b>${pendTxt}</span><span class="val strong">−${money(P.fijosMes)}</span>${CHEV}</button>
+    <button class="cell ic-row" data-go="ahorro"><span class="ico" style="background:#ecebfb">🐷</span><span class="tx"><b>Ahorro e inversión</b>${ahTxt}</span><span class="val strong">−${money(P.ahorro)}</span>${CHEV}</button>
+    <div class="cell ic-row total"><span class="ico" style="background:#e5f1ff">🛍️</span><span class="tx"><b>Para gastar en el mes</b><small>súper, salir, caprichos…</small></span><span class="val num" style="${P.paraGastar<0?'color:var(--red-t)':''}">${money(P.paraGastar)}</span></div>`;
+  $('#hRepPct').textContent = P.ingreso>0 ? `ahorras el ${Math.round(P.ahorroReal/P.ingreso*100)}%` : '';
 
   const pend = t.pend.sort((a,b)=>diaCobro(a,S.y,S.m)-diaCobro(b,S.y,S.m));
   $('#hPend').innerHTML = pend.length ? pend.slice(0,5).map(rowFijoMes).join('') : `<div class="empty">${S.fijos.length ? '✅ Nada pendiente este mes' : 'Añade tu alquiler, luz, Netflix…<br><button data-go="fijos">Ir a Fijos</button>'}</div>`;
@@ -868,6 +921,7 @@ function catRow(c){
 }
 function renderAjustes(){
   renderBancos();
+  $('#aPlanV').textContent = S.ajustes?.ingreso_mensual!=null ? money(S.ajustes.ingreso_mensual) : 'Sin poner';
   const g = S.cats.filter(c=>c.tipo==='gasto'), i = S.cats.filter(c=>c.tipo==='ingreso');
   $('#aGas').innerHTML = g.map(catRow).join(''); $('#aIng').innerHTML = i.map(catRow).join('');
   const tot = sum(g, c=>c.presupuesto); $('#aTot').textContent = tot ? `${eur0.format(tot)} presupuestados` : '';
@@ -934,6 +988,7 @@ document.addEventListener('click', (e) => {
   if ((el = t.closest('[data-meta]'))) return openMeta(metaById(el.dataset.meta));
   if ((el = t.closest('[data-newmeta]'))) return openMeta(null, el.dataset.newmeta);
   if ((el = t.closest('[data-banco]'))) return bancoMenu(S.bancos.find(b=>b.id===el.dataset.banco));
+  if (t.closest('#hPlanIng') || t.closest('#hSetup') || t.closest('#aPlan')) return openPlan();
   if (t.closest('#bkSync')) return syncBancos(false);
   if (t.closest('#bkAdd')) return openBankPicker();
   if (t.closest('#bkConf')) return openEB();
@@ -1111,6 +1166,17 @@ $('#mtDel').onclick = async () => {
   const { error } = await sb.from('gastos_metas').delete().eq('id', S.mtEdit.id); if (error) return toast(error.message, true); closeSheets(); toast('Eliminado'); refresh();
 };
 
+/* --- Plan --- */
+function openPlan(){ $('#plErr').textContent=''; $('#plImp').value = S.ajustes?.ingreso_mensual!=null ? fmtImpInput(S.ajustes.ingreso_mensual) : ''; $('#plDia').value = S.ajustes?.dia_cobro || ''; openSheet('#shPlan'); setTimeout(()=>$('#plImp').focus(), 350); }
+$('#plSave').onclick = async () => {
+  const imp = optImp($('#plImp').value), dia = $('#plDia').value ? parseInt($('#plDia').value,10) : null;
+  if (imp!==null && !(imp>=0)) return $('#plErr').textContent='Importe no válido';
+  if (dia!==null && !(dia>=1 && dia<=31)) return $('#plErr').textContent='El día debe estar entre 1 y 31';
+  const { error } = await sb.from('gastos_ajustes').upsert({ user_id:S.user.id, ingreso_mensual:imp, dia_cobro:dia, updated_at:new Date().toISOString() });
+  if (error) return $('#plErr').textContent=error.message;
+  vib(); closeSheets(); await refresh(); const P = planCalc();
+  toast(imp!=null ? `Puedes gastar ${eur0.format(P.paraGastar)} este mes` : 'Guardado');
+};
 /* --- Bancos --- */
 let pemText = '';
 async function loadEB(){ try { S.ebConf = await fn({ action:'estado' }); } catch(e) { S.ebConf = { configurado:false }; } renderBancos(); }
