@@ -1,6 +1,6 @@
 // Service worker: guarda la "carcasa" de la app para que abra rápido y sin conexión.
 // Los datos siempre se piden a Supabase (no se cachean).
-const CACHE = 'gastos-v2';
+const CACHE = 'gastos-v3';
 const SHELL = [
   './',
   './index.html',
