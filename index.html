@@ -99,6 +99,8 @@ button.cell:active,.cell.tap:active{background:#e5e5ea}
 .ap .tx{padding:10px 0}.ap .row{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.ap .row b{font-weight:500}.ap .q{font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}.ap small{font-size:13px;color:var(--tx2)}
 .live{position:sticky;bottom:0;background:rgba(242,242,247,.94);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);padding:12px 16px calc(12px + var(--sb));border-top:.5px solid var(--sep);display:flex;justify-content:space-between;align-items:center;font-size:15px}
 .live b{font-size:20px}
+.impsel{font:inherit;font-size:13px;color:var(--blue);border:0;background:none;-webkit-appearance:none;appearance:none;padding:0;margin-top:2px;max-width:100%}
+.impbig{font-size:15px}
 .cell.total .tx b{font-weight:600}.cell.total .val{color:var(--tx);font-weight:700;font-size:19px}
 .setup{display:block;width:100%;margin-top:4px;padding:12px;border-radius:12px;background:var(--blue);color:#fff;font-weight:600;text-align:center}
 .stack{display:flex;height:10px;border-radius:5px;overflow:hidden;background:var(--fill);margin:14px 16px 6px}
@@ -285,6 +287,7 @@ input[type=date].fin{color:var(--tx2);-webkit-appearance:none;display:flex;justi
 
     <!-- ========== MOVIMIENTOS ========== -->
     <section class="view" id="v-movs">
+      <div class="sec" style="margin-bottom:12px"><div class="group"><button class="cell ic-row" id="impOpen1"><span class="ico" style="background:#e5f1ff">📄</span><span class="tx"><b style="color:var(--blue)">Importar extracto del banco</b><small>Revolut, CaixaBank… en CSV o Excel</small></span></button></div></div>
       <label class="search"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="7" cy="7" r="5"/><path d="m11 11 3.5 3.5"/></svg><input id="fTxt" type="search" placeholder="Buscar"></label>
       <div class="chips" id="fTipo">
         <button data-v="todos" class="on">Todos</button>
@@ -358,7 +361,10 @@ input[type=date].fin{color:var(--tx2);-webkit-appearance:none;display:flex;justi
       <div class="sec"><div class="group">
         <button class="cell ic-row" id="aPlan"><span class="ico" style="background:#e3f5e8">💶</span><span class="tx"><b>Mis apartados</b><small>Lo que cobro, ahorro, inversión, gasolina, comida, ocio</small></span><span class="val" id="aPlanV"></span><svg class="chev" viewBox="0 0 8 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m1.5 1.5 5 5-5 5"/></svg></button>
       </div></div>
-      <div class="sh"><span>Bancos</span></div>
+      <div class="sh"><span>Extractos</span></div>
+      <div class="sec"><div class="group"><button class="cell ic-row" id="impOpen2"><span class="ico" style="background:#e5f1ff">📄</span><span class="tx"><b style="color:var(--blue)">Importar extracto del banco</b><small>Sube el CSV o Excel de Revolut o CaixaBank</small></span></button></div>
+        <div class="sf">La forma más sencilla: descárgate el extracto cada semana o cada mes y súbelo aquí. No se duplica nada aunque lo subas dos veces.</div></div>
+      <div class="sh"><span>Conexión automática (opcional)</span></div>
       <div class="sec"><div class="group" id="aBancos"></div>
         <div class="sf" id="aBancosF">Conecta CaixaBank, Revolut u otro banco y tus movimientos entrarán solos, ya clasificados.</div></div>
 
@@ -505,6 +511,35 @@ input[type=date].fin{color:var(--tx2);-webkit-appearance:none;display:flex;justi
     </div><div class="sf">Comida incluye súper y comer fuera. El resto de gastos (ropa, regalos, farmacia…) va a «Otros», con lo que sobre.</div></div>
     <div class="err" id="plErr"></div>
     <div class="live"><span id="plLiveL">Te quedan para otros gastos</span><b class="num" id="plLive">0 €</b></div>
+  </div>
+</div>
+
+<!-- ================= SHEET: IMPORTAR EXTRACTO ================= -->
+<div class="sheet" id="shImp" role="dialog" aria-modal="true">
+  <div class="sh-nav"><button data-close>Cancelar</button><div class="t">Importar extracto</div><button class="ok" id="impGo" disabled>Importar</button></div>
+  <div class="sh-body">
+    <div id="impStart">
+      <div class="sh"><span>Revolut</span></div>
+      <ol class="steps">
+        <li>Abre la app de Revolut y entra en tu cuenta en <b>euros</b>.</li>
+        <li>Pulsa <b>•••</b> (o «Más») y busca <b>Extracto</b>.</li>
+        <li>Elige formato <b>Excel</b> o <b>CSV</b> (no PDF), el periodo (por ejemplo, el último mes) y pulsa <b>Generar</b>. Guárdalo en <b>Archivos</b>.</li>
+      </ol>
+      <div class="sh"><span>CaixaBank</span></div>
+      <ol class="steps">
+        <li>En CaixaBankNow (mejor desde el ordenador) ve a <b>Cuentas → Movimientos</b>.</li>
+        <li>Elige las fechas y pulsa el icono de <b>descargar → Excel</b>.</li>
+      </ol>
+      <div class="sec"><div class="group"><label class="cell ic-row tap"><span class="ico" style="background:#e5f1ff">📂</span><span class="tx"><b style="color:var(--blue)">Elegir archivo del extracto</b><small>CSV o Excel (.csv, .xlsx, .xls)</small></span><input type="file" id="impFile" accept=".csv,.xlsx,.xls,.txt,text/csv,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" class="hidden"></label></div>
+        <div class="sf">Puedes subir el mismo extracto varias veces: lo que ya esté importado se salta solo.</div></div>
+    </div>
+    <div id="impPrev" class="hidden">
+      <div class="sh"><span id="impFileN"></span><button id="impOtro">Otro archivo</button></div>
+      <div class="sec"><div class="group" id="impSum"></div><div class="sf" id="impSkip"></div></div>
+      <div class="sh"><span>Revisa antes de importar</span></div>
+      <div class="sec"><div class="group" id="impList"></div><div class="sf">Toca la categoría azul para cambiarla. La app recordará el cambio para la próxima vez.</div></div>
+    </div>
+    <div class="err" id="impErr"></div>
   </div>
 </div>
 
@@ -1067,6 +1102,7 @@ document.addEventListener('click', (e) => {
   if ((el = t.closest('[data-banco]'))) return bancoMenu(S.bancos.find(b=>b.id===el.dataset.banco));
   if (t.closest('#hSetup') || t.closest('#aPlan') || t.closest('#hApEdit') || t.closest('[data-apedit]')) return openPlan();
   if ((el = t.closest('[data-apfilter]'))) { S.fAp = el.dataset.apfilter; S.fTipo='general'; $$('#fTipo button').forEach(x=>x.classList.toggle('on', x.dataset.v==='general')); go('movs'); renderMovs(); return; }
+  if (t.closest('#impOpen1') || t.closest('#impOpen2')) return openImp();
   if (t.closest('#bkSync')) return syncBancos(false);
   if (t.closest('#bkAdd')) return openBankPicker();
   if (t.closest('#bkConf')) return openEB();
@@ -1294,6 +1330,212 @@ $('#plSave').onclick = async () => {
     const A = apartadosCalc(); toast(`✓ Apartados guardados · ${eur0.format(A.quedanGastar)} para gastar`);
   } catch (e) { $('#plErr').textContent = e.message; }
   $('#plSave').disabled = false;
+};
+/* --- Importar extracto --- */
+const KW = [
+  [/mercadona|consum|carrefour|lidl|aldi|\bdia\b|alcampo|eroski|hipercor|caprabo|masymas|supermercado|ahorramas|bonpreu|spar\b|charter|fruteria|carniceria|panaderia|horno|coviran|bon area|bonarea|el corte ingles super/, ['comida','superm','aliment','compra'], 'gasto'],
+  [/repsol|cepsa|\bbp\b|galp|shell|petronor|ballenoil|plenoil|gasolin|carburante|estacion de servicio|\be\.s\.|petroprix|meroil|avia\b|easygas|low ?cost gas/, ['gasolin','combust','carbur','transp'], 'gasto'],
+  [/netflix|spotify|hbo|\bmax\b|disney|prime video|amazon prime|icloud|apple\.com|apple services|google one|youtube|dazn|chatgpt|openai|patreon|audible|playstation|xbox|nintendo|crunchyroll|filmin|anthropic|claude/, ['suscri','ocio'], 'gasto'],
+  [/iberdrola|endesa|naturgy|holaluz|totalenergies|aguas|aigues|vodafone|orange|movistar|telefonica|\bdigi\b|lowi|simyo|pepephone|masmovil|jazztel|yoigo|\bo2\b|finetwork|seguro|mapfre|mutua|\baxa\b|allianz|linea directa/, ['factur','suministr'], 'gasto'],
+  [/renfe|metrovalencia|\bmetro\b|\bemt\b|uber(?! ?eats)|cabify|\bbolt\b|blablacar|parking|aparcamiento|peaje|autopista|\balsa\b|avanza|ryanair|vueling|iberia|\bitv\b|taller/, ['transp'], 'gasto'],
+  [/restaurante|\bbar\b|cafe|cafeteria|burger|mcdonald|telepizza|domino|glovo|just ?eat|uber ?eats|kfc|montaditos|tapas|pizzeria|kebab|foster|goiko|tgb|vips|starbucks|cerveceria|taberna|bodega|tagliatella|ginos|100 montaditos|popeyes|five guys/, ['restau','comer','comida','ocio'], 'gasto'],
+  [/zara|primark|pull ?& ?bear|bershka|stradivarius|decathlon|nike|adidas|shein|h&m|\bh ?m\b|mango|jd sports|foot ?locker|springfield|lefties|massimo dutti|zalando|vinted|aliexpress|amazon(?! prime)/, ['ropa','compras','ocio'], 'gasto'],
+  [/farmacia|clinica|dentist|optica|hospital|medic|fisio|sanitas|adeslas|dkv/, ['salud'], 'gasto'],
+  [/cine|yelmo|kinepolis|cinesa|ticketmaster|entradas|steam|epic games|gimnasio|basic ?fit|fitness|padel|concierto|valencia cf|mestalla|discoteca|\bpub\b|ocio|bowling|karting/, ['ocio'], 'gasto'],
+  [/alquiler|arrendamiento|idealista|fotocasa/, ['alquil','vivienda'], 'gasto'],
+  [/nomina|salario|payroll|haberes|sueldo/, ['nomina','salario','sueldo'], 'ingreso'],
+];
+const PROPIO_RE = /top.?up|recarga|anadir dinero|dinero anadido|exchanged to|exchange to|cambiado a|cambio de divisa|traspaso propio|transferencia entre cuentas propias|pocket withdrawal|to pocket|from pocket/;
+let IMP = { rows:[], skipped:{}, file:'', banco:'Extracto', reglas:[] };
+const catPorPrefijos = (tipo, cands) => { for (const p of cands) { const c = S.cats.find(c => c.tipo===tipo && normTxt(c.nombre).startsWith(p)); if (c) return c.id; } return null; };
+function clasifica(tipo, texto){
+  const t = normTxt(texto);
+  for (const r of IMP.reglas) if (t.includes(normTxt(r.patron))) { const c = catById(r.categoria_id); if (c && c.tipo===tipo) return c.id; }
+  for (const [re, cands, tp] of KW) if (tp===tipo && re.test(t)) { const id = catPorPrefijos(tipo, cands); if (id) return id; }
+  return null;
+}
+function fijoDe(texto, importe, fecha){
+  const t = normTxt(texto), y = +fecha.slice(0,4), m = +fecha.slice(5,7)-1; let best=null;
+  for (const f of S.fijos) {
+    if (!fijoToca(f, y, m)) continue;
+    const hit = normTxt(f.nombre).replace(/\(.*?\)/g,'').split(/\s+/).filter(w=>w.length>=4).some(w=>t.includes(w));
+    const imp = Number(f.importe), ok = Math.abs(imp-importe) <= Math.max(1, imp*0.15);
+    if (hit && ok) return f; if (hit && !best) best = f;
+  }
+  return best;
+}
+async function sha12(x){ const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(x)); return [...new Uint8Array(h)].slice(0,12).map(b=>b.toString(16).padStart(2,'0')).join(''); }
+async function loadXLSX(){ if (window.XLSX) return; await new Promise((res,rej)=>{ const sc=document.createElement('script'); sc.src='https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js'; sc.onload=res; sc.onerror=()=>rej(new Error('No se pudo cargar el lector de Excel. Revisa la conexión.')); document.head.appendChild(sc); }); }
+function parseCSV(text){
+  text = text.replace(/^﻿/,'');
+  const first = text.split(/\r?\n/).find(l=>l.trim()) || '';
+  const delim = [';',',','\t'].map(d=>[d, first.split(d).length]).sort((a,b)=>b[1]-a[1])[0][0];
+  const rows=[]; let row=[], cur='', qt=false;
+  for (let i=0;i<text.length;i++){ const ch=text[i];
+    if (qt){ if (ch==='"'){ if (text[i+1]==='"'){ cur+='"'; i++; } else qt=false; } else cur+=ch; }
+    else if (ch==='"') qt=true;
+    else if (ch===delim){ row.push(cur); cur=''; }
+    else if (ch==='\n' || ch==='\r'){ if (ch==='\r' && text[i+1]==='\n') i++; row.push(cur); rows.push(row); row=[]; cur=''; }
+    else cur+=ch; }
+  if (cur || row.length){ row.push(cur); rows.push(row); }
+  return rows.filter(r=>r.some(c=>String(c).trim()));
+}
+function pDate(v){
+  if (v instanceof Date && !isNaN(v)) return ymd(v);
+  if (typeof v==='number' && v>20000 && v<80000) { const d=new Date(Math.round((v-25569)*864e5)); return `${d.getUTCFullYear()}-${pad(d.getUTCMonth()+1)}-${pad(d.getUTCDate())}`; }
+  const x=String(v||'').trim(); let m;
+  if ((m=x.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/))) return `${m[1]}-${pad(+m[2])}-${pad(+m[3])}`;
+  if ((m=x.match(/^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{2,4})/))) { let y=+m[3]; if (y<100) y+=2000; return `${y}-${pad(+m[2])}-${pad(+m[1])}`; }
+  return null;
+}
+function pNum(v){ if (typeof v==='number') return v; let x=String(v??'').replace(/[€\s]|EUR/gi,'').replace(/[−–]/g,'-'); if (!x) return NaN;
+  if (/,\d{1,2}$/.test(x)) x=x.replace(/\./g,'').replace(',','.'); else x=x.replace(/,/g,''); return Number(x); }
+const HDR = {
+  fecha:[/fecha de finalizacion|completed date|fecha completada|fecha de completado/, /^fecha valor$|^f\.? ?valor/, /fecha operacion|fecha de la operacion|f\.? ?operacion|^fecha$|^date$|started date|fecha de inicio|^fecha/],
+  desc:[/^description$|^descripcion$|^concepto$|concepto|descripcion|detalle|^movimiento$|beneficiario|^concept/],
+  importe:[/^amount$|^importe$|importe \(?eur|importe eur|^cantidad$|^importe/],
+  cargo:[/^cargo|^debe$|^debit/], abono:[/^abono|^haber$|^credit/],
+  fee:[/^fee$|comision/], estado:[/^state$|^estado$/], producto:[/^product$|^producto$/], tipo:[/^type$|^tipo$/], saldo:[/^balance$|saldo/],
+};
+function colIdx(h, regs, used){ for (const re of regs) { const i = h.findIndex((x,j)=>!used.has(j) && re.test(x)); if (i>=0) { used.add(i); return i; } } return -1; }
+async function leerExtracto(file){
+  let rows;
+  if (/\.(xlsx|xls)$/i.test(file.name)) { await loadXLSX(); const wb = XLSX.read(await file.arrayBuffer(), { type:'array', cellDates:true }); rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header:1, raw:true, defval:'' }); }
+  else { const buf = await file.arrayBuffer(); let txt = new TextDecoder('utf-8').decode(buf); if (txt.includes('�')) txt = new TextDecoder('windows-1252').decode(buf); rows = parseCSV(txt); }
+  let hi=-1, ci=null;
+  for (let i=0;i<Math.min(rows.length,30);i++){
+    const h = rows[i].map(c=>normTxt(c)); const used = new Set();
+    const c = { fecha:colIdx(h,HDR.fecha,used), desc:colIdx(h,HDR.desc,used), importe:colIdx(h,HDR.importe,used) };
+    if (c.importe<0) { c.cargo=colIdx(h,HDR.cargo,used); c.abono=colIdx(h,HDR.abono,used); }
+    Object.assign(c, { fee:colIdx(h,HDR.fee,used), estado:colIdx(h,HDR.estado,used), producto:colIdx(h,HDR.producto,used), tipo:colIdx(h,HDR.tipo,used), saldo:colIdx(h,HDR.saldo,used) });
+    if (c.fecha>=0 && c.desc>=0 && (c.importe>=0 || c.cargo>=0 || c.abono>=0)) { hi=i; ci=c; break; }
+  }
+  if (hi<0) throw new Error('No encuentro las columnas de fecha, concepto e importe. ¿Es el extracto en CSV o Excel (no PDF)?');
+  const hdrTxt = rows[hi].map(c=>normTxt(c)).join('|');
+  IMP.banco = /started date|completed date|fecha de inicio|fecha de finalizacion/.test(hdrTxt) || /revolut/i.test(file.name) ? 'Revolut' : /caixa/i.test(file.name) ? 'CaixaBank' : 'Extracto';
+  const out=[]; const g = (r,k) => ci[k]>=0 ? r[ci[k]] : '';
+  for (const r of rows.slice(hi+1)) {
+    const fecha = pDate(g(r,'fecha')); if (!fecha) continue;
+    let amt = ci.importe>=0 ? pNum(g(r,'importe')) : ((pNum(g(r,'abono'))||0) - Math.abs(pNum(g(r,'cargo'))||0));
+    if (!amt || isNaN(amt)) continue;
+    const fee = Math.abs(pNum(g(r,'fee'))||0), net = Math.round((amt - fee)*100)/100;
+    out.push({ fecha, desc:String(g(r,'desc')||'').replace(/\s+/g,' ').trim(), net, estado:normTxt(g(r,'estado')), producto:normTxt(g(r,'producto')), tipoTx:normTxt(g(r,'tipo')), saldo:String(g(r,'saldo')??'') });
+  }
+  if (!out.length) throw new Error('El archivo no tiene movimientos que pueda leer.');
+  return out;
+}
+async function prepararImport(raw){
+  const ini = inicio(), skipped = {}; const skip = (k) => skipped[k] = (skipped[k]||0)+1;
+  const metas = S.metas.map(m => ({ ...m, pats:String(m.banco_patron||'').split(',').map(normTxt).filter(x=>x.length>=3) })).filter(m=>m.pats.length);
+  const fechas = raw.map(r=>r.fecha).sort(), d0 = fechas[0], d1 = fechas[fechas.length-1];
+  const [ex1, ex2] = await Promise.all([
+    q(sb.from('gastos_movimientos').select('banco_tx_id').not('banco_tx_id','is',null).gte('fecha', d0).lte('fecha', d1)),
+    q(sb.from('gastos_aportaciones').select('banco_tx_id').not('banco_tx_id','is',null).gte('fecha', d0).lte('fecha', d1))
+  ]);
+  const ya = new Set([...ex1, ...ex2].map(x=>x.banco_tx_id)), vistos = new Set(), rows = [];
+  for (const r of raw) {
+    if (r.estado && !/complet|realizad|^$/.test(r.estado)) { skip('pendientes o anulados'); continue; }
+    if (r.producto && !/current|actual|corriente|principal|cuenta/.test(r.producto)) { skip('movimientos dentro de tus huchas de Revolut'); continue; }
+    if (ini && r.fecha < ini) { skip(`anteriores al ${fdate(ini,{day:'numeric',month:'long'})}`); continue; }
+    let id = 'ext:' + await sha12(`${r.fecha}|${r.net}|${r.desc}|${r.saldo}`);
+    if (vistos.has(id)) id += ':' + rows.length; vistos.add(id);
+    if (ya.has(id)) { skip('ya importados antes'); continue; }
+    const tipo = r.net < 0 ? 'gasto' : 'ingreso', importe = Math.abs(r.net), texto = `${r.desc} ${r.tipoTx}`, t = normTxt(texto);
+    const meta = metas.find(m => m.pats.some(p => t.includes(p)));
+    if (meta) { rows.push({ ...r, id, kind:'aporte', meta_id:meta.id, importe, signed: tipo==='gasto' ? importe : -importe }); continue; }
+    if (PROPIO_RE.test(t)) { skip('recargas y cambios de divisa'); continue; }
+    const fijo = tipo==='gasto' ? fijoDe(texto, importe, r.fecha) : null;
+    let cat = clasifica(tipo, texto) || fijo?.categoria_id || null;
+    // nómina: un ingreso parecido a lo que cobras al mes
+    const ingM = Number(S.ajustes?.ingreso_mensual || 0);
+    if (!cat && tipo==='ingreso' && ingM > 0 && Math.abs(importe - ingM) <= ingM*0.25) cat = catPorPrefijos('ingreso', ['nomina','salario','sueldo']);
+    rows.push({ ...r, id, kind: fijo ? 'fijo' : tipo, tipo, importe, fijo_id: fijo?.id || null, cat, cat0: cat });
+  }
+  IMP.rows = rows; IMP.skipped = skipped;
+}
+function renderImport(){
+  const R = IMP.rows, gas = R.filter(r=>r.kind==='gasto'), ing = R.filter(r=>r.kind==='ingreso'), fx = R.filter(r=>r.kind==='fijo'), ap = R.filter(r=>r.kind==='aporte');
+  const porAp = {}; for (const r of gas) { const k = apDeCat(r.cat) || 'otros'; porAp[k] = (porAp[k]||0) + r.importe; }
+  const apName = { gasolina:'⛽ Gasolina', comida:'🛒 Comida', ocio:'🎉 Ocio', otros:'🧾 Otros' };
+  const line = (ic, n, v, sub='') => `<div class="cell ic-row"><span class="ico" style="background:#f2f2f7">${ic}</span><span class="tx"><b>${n}</b>${sub?`<small>${sub}</small>`:''}</span><span class="val strong">${v}</span></div>`;
+  $('#impSum').innerHTML = (R.length ? '' : '<div class="empty">No hay movimientos nuevos que importar.</div>')
+    + (gas.length ? line('🧾', `${gas.length} gasto${gas.length>1?'s':''}`, money(sum(gas,r=>r.importe)), Object.entries(porAp).map(([k,v])=>`${apName[k]} ${eur0.format(v)}`).join(' · ')) : '')
+    + (fx.length ? line('🔁', `${fx.length} pago${fx.length>1?'s':''} de fijos`, money(sum(fx,r=>r.importe)), fx.map(r=>fijoById(r.fijo_id)?.nombre).join(', ')) : '')
+    + (ap.length ? line('🏦', `${ap.length} a ahorro / inversión`, money(sum(ap,r=>r.signed))) : '')
+    + (ing.length ? line('💶', `${ing.length} ingreso${ing.length>1?'s':''}`, `<span class="pos">${money(sum(ing,r=>r.importe))}</span>`) : '');
+  const sk = Object.entries(IMP.skipped);
+  $('#impSkip').textContent = sk.length ? 'Se saltan: ' + sk.map(([k,v])=>`${v} ${k}`).join(', ') + '.' : '';
+  const optsG = '<option value="">Sin categoría</option>' + S.cats.filter(c=>c.tipo==='gasto').map(c=>`<option value="${c.id}">${esc(c.icono)} ${esc(c.nombre)}</option>`).join('');
+  const optsI = '<option value="">Sin categoría</option>' + S.cats.filter(c=>c.tipo==='ingreso').map(c=>`<option value="${c.id}">${esc(c.icono)} ${esc(c.nombre)}</option>`).join('');
+  const sorted = R.map((r,i)=>[r,i]).sort((a,b)=>b[0].fecha.localeCompare(a[0].fecha));
+  $('#impList').innerHTML = sorted.slice(0,400).map(([r,i]) => {
+    const c = catById(r.cat), ic = r.kind==='aporte' ? (metaById(r.meta_id)?.icono||'🏦') : r.kind==='fijo' ? (fijoById(r.fijo_id)?.icono||'🔁') : (c?.icono||'❔');
+    const sub = r.kind==='aporte' ? `<small>${fdate(r.fecha)} · ${esc(metaById(r.meta_id)?.nombre||'Ahorro')}</small>`
+      : r.kind==='fijo' ? `<small>${fdate(r.fecha)} · Fijo: ${esc(fijoById(r.fijo_id)?.nombre||'')}</small>`
+      : `<small>${fdate(r.fecha)} · <select class="impsel" data-i="${i}">${(r.tipo==='gasto'?optsG:optsI).replace(`value="${r.cat||''}"`, `value="${r.cat||''}" selected`)}</select></small>`;
+    const amt = r.kind==='aporte' ? `<span class="val strong" style="color:var(--indigo)">${money(Math.abs(r.signed))}</span>` : `<span class="val strong ${r.tipo==='ingreso'?'pos':''}">${r.tipo==='ingreso'?'+':'−'}${money(r.importe)}</span>`;
+    return `<div class="cell ic-row"><span class="ico" style="background:#f2f2f7">${esc(ic)}</span><span class="tx"><b>${esc(r.desc||'(sin concepto)')}</b>${sub}</span>${amt}</div>`;
+  }).join('') + (R.length>400 ? `<div class="empty">… y ${R.length-400} más</div>` : '');
+  $('#impGo').disabled = !R.length; $('#impGo').textContent = R.length ? `Importar ${R.length}` : 'Importar';
+}
+$('#impList').addEventListener('change', (e) => { const sel = e.target.closest('.impsel'); if (!sel) return; const r = IMP.rows[+sel.dataset.i]; r.cat = sel.value || null; renderImport(); });
+function openImp(){
+  $('#impErr').textContent=''; $('#impStart').classList.remove('hidden'); $('#impPrev').classList.add('hidden'); $('#impGo').disabled = true; $('#impGo').textContent='Importar'; $('#impFile').value='';
+  openSheet('#shImp');
+}
+$('#impOtro').onclick = () => openImp();
+$('#impFile').onchange = async (e) => {
+  const f = e.target.files[0]; if (!f) return; $('#impErr').textContent='';
+  try {
+    $('#impFileN').textContent = 'Leyendo…';
+    IMP.reglas = await q(sb.from('gastos_reglas').select('*')); IMP.reglas.sort((a,b)=>b.patron.length-a.patron.length);
+    const raw = await leerExtracto(f); IMP.file = f.name;
+    await prepararImport(raw);
+    $('#impFileN').textContent = `${IMP.banco} · ${raw.length} líneas`;
+    $('#impStart').classList.add('hidden'); $('#impPrev').classList.remove('hidden'); renderImport(); $('#shImp .sh-body').scrollTop = 0;
+  } catch (err) { $('#impErr').textContent = err.message; }
+};
+$('#impGo').onclick = async () => {
+  const R = IMP.rows; if (!R.length) return; $('#impGo').disabled = true; $('#impGo').textContent = 'Importando…';
+  try {
+    const fs = R.map(r=>r.fecha).sort(), a = ymd(new Date(new Date(fs[0]+'T00:00').getTime()-5*864e5)), z = ymd(new Date(new Date(fs[fs.length-1]+'T00:00').getTime()+5*864e5));
+    const [movs, aps] = await Promise.all([
+      q(sb.from('gastos_movimientos').select('id,tipo,importe,fecha,fijo_id,banco_tx_id').gte('fecha',a).lte('fecha',z).is('banco_tx_id', null)),
+      q(sb.from('gastos_aportaciones').select('id,meta_id,importe,fecha,banco_tx_id').gte('fecha',a).lte('fecha',z).is('banco_tx_id', null))
+    ]);
+    const usados = new Set(), near = (f1,f2) => Math.abs(new Date(f1)-new Date(f2)) <= 4*864e5;
+    const insM = [], insA = [], upd = [];
+    for (const r of R) {
+      const base = { banco_tx_id:r.id, banco:IMP.banco };
+      if (r.kind==='aporte') {
+        const m = aps.find(x=>!usados.has(x.id) && x.meta_id===r.meta_id && Number(x.importe)===r.signed && near(x.fecha,r.fecha));
+        if (m) { usados.add(m.id); upd.push(sb.from('gastos_aportaciones').update(base).eq('id', m.id)); }
+        else insA.push({ meta_id:r.meta_id, importe:r.signed, fecha:r.fecha, nota:r.desc.slice(0,120), ...base });
+        continue;
+      }
+      const extra = { ...base, contraparte:r.desc.slice(0,120) };
+      if (r.fijo_id) {
+        const m = movs.find(x=>!usados.has(x.id) && x.fijo_id===r.fijo_id && x.fecha.slice(0,7)===r.fecha.slice(0,7));
+        if (m) { usados.add(m.id); upd.push(sb.from('gastos_movimientos').update({ ...extra, importe:r.importe, fecha:r.fecha, ...(r.cat?{categoria_id:r.cat}:{}) }).eq('id', m.id)); continue; }
+      }
+      const m = movs.find(x=>!usados.has(x.id) && !x.fijo_id && x.tipo===r.tipo && Number(x.importe)===r.importe && near(x.fecha,r.fecha));
+      if (m && !r.fijo_id) { usados.add(m.id); upd.push(sb.from('gastos_movimientos').update(extra).eq('id', m.id)); continue; }
+      insM.push({ tipo:r.tipo, importe:r.importe, fecha:r.fecha, nota:r.desc.slice(0,120), categoria_id:r.cat, fijo_id:r.fijo_id, ...extra });
+    }
+    // los fijos que choquen con otro pago del mismo mes entran como gasto normal
+    const fijoIns = insM.filter(x=>x.fijo_id), normIns = insM.filter(x=>!x.fijo_id);
+    if (normIns.length) { const r = await sb.from('gastos_movimientos').insert(normIns); if (r.error) throw r.error; }
+    for (const x of fijoIns) { const r = await sb.from('gastos_movimientos').insert(x); if (r.error) { if (r.error.code==='23505') { const r2 = await sb.from('gastos_movimientos').insert({ ...x, fijo_id:null }); if (r2.error && r2.error.code!=='23505') throw r2.error; } else throw r.error; } }
+    if (insA.length) { const r = await sb.from('gastos_aportaciones').insert(insA); if (r.error) throw r.error; }
+    for (const res of await Promise.all(upd)) if (res.error) throw res.error;
+    // aprender categorías que has cambiado
+    const reglas = R.filter(r=>r.cat && r.cat!==r.cat0 && normTxt(r.desc).length>=3).map(r=>({ patron:normTxt(r.desc).slice(0,40), categoria_id:r.cat }));
+    if (reglas.length) await sb.from('gastos_reglas').upsert(reglas, { onConflict:'user_id,patron' });
+    vib(); closeSheets();
+    const last = R.map(r=>r.fecha).sort().pop(); S.y = +last.slice(0,4); S.m = +last.slice(5,7)-1;
+    await refresh(); go('inicio');
+    toast(`✓ ${insM.length + insA.length} importados${upd.length?` · ${upd.length} enlazados con lo que ya tenías`:''}`);
+  } catch (err) { $('#impErr').textContent = err.message; $('#impGo').disabled = false; $('#impGo').textContent = `Importar ${R.length}`; }
 };
 /* --- Bancos --- */
 let pemText = '';
